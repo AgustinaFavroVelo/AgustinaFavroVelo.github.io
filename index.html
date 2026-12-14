@@ -78,7 +78,23 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
 .modal h4{color:var(--accent2);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;margin:16px 0 4px}
 .modal p{color:var(--muted)}
 .x{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--text);font-size:1.3rem;cursor:pointer}
-@media(max-width:800px){.hero,.about{grid-template-columns:1fr}nav{display:none}section{padding:60px 0}}
+/* Glow con movimiento */
+.glow{background:linear-gradient(90deg,#a35bd6,#4ea1ff,#7be0ff,#a35bd6);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite;filter:drop-shadow(0 0 14px rgba(163,91,214,.55))}
+@keyframes flow{to{background-position:300% 0}}
+.btn.glowbtn{background-size:200% 200%;animation:shift 4s ease infinite,pulse 2.4s ease-in-out infinite}
+@keyframes shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(163,91,214,.45)}50%{box-shadow:0 0 28px rgba(78,161,255,.75)}}
+/* Raspadita */
+.scratch-card{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:center}
+.scratch{position:relative;height:130px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#2a2540,#43306b);display:grid;place-items:center;text-align:center;padding:10px}
+.scratch .prize{display:flex;flex-direction:column;gap:4px;font-size:1.6rem}
+.scratch .prize b{font-size:1.35rem}
+.scratch .prize span{font-size:.85rem;color:var(--muted)}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.snd{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:.78rem;cursor:pointer}
+.snd:hover{color:var(--text)}
+@media(prefers-reduced-motion:reduce){.glow,.btn.glowbtn{animation:none}}
+@media(max-width:800px){.hero,.about,.scratch-card{grid-template-columns:1fr}nav{display:none}section{padding:60px 0}}
 </style>
 </head>
 <body>
@@ -92,9 +108,9 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
 <section class="wrap hero">
   <div>
     <span class="pill">Certificada PL-900 · Power Platform + IA · Disponible</span>
-    <h1>Apps y automatizaciones que <span class="grad">ahorran horas</span> a tu equipo.</h1>
+    <h1>Apps y automatizaciones que <span class="grad glow">ahorran horas</span> a tu equipo.</h1>
     <p class="lead">Convierto planillas, mails y procesos manuales en apps con Power Apps y flujos con Power Automate, sumando IA (clasificación de mails, resúmenes, extracción de datos de documentos, asistentes) donde realmente aporta, conectados a tus datos y a las herramientas que ya usás (Teams, SharePoint, Outlook, Excel).</p>
-    <div class="cta"><a href="#proyectos" class="btn primary">Ver proyectos</a><a href="#contacto" class="btn">Pedir presupuesto</a></div>
+    <div class="cta"><a href="#proyectos" class="btn primary glowbtn">Ver proyectos</a><a href="#contacto" class="btn">Pedir presupuesto</a></div>
     <div class="stats">
       <div class="stat"><b>PL-900</b>certificada Microsoft</div>
       <div class="stat"><b>+4 años</b>en tecnología</div>
@@ -136,7 +152,18 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
     <div class="card"><h3>Automatización con IA</h3><div class="price"><small>desde</small> USD 500</div><ul><li>Clasificación y respuesta de mails</li><li>Extracción de datos de facturas/PDFs (AI Builder)</li><li>Asistentes en Copilot Studio</li></ul></div>
     <div class="card"><h3>Soporte técnico IT</h3><div class="price"><small>desde</small> USD 30</div><ul><li>Instalación de SO y formateo (USD 30)</li><li>Limpieza de hardware (USD 40)</li><li>Ampliación de RAM (USD 20 + componente)</li></ul><p style="margin-top:12px;font-size:.82rem">Remoto a todo el mundo · Presencial en CABA, San Isidro y Vicente López</p></div>
   </div>
-  <div class="card" style="margin-top:20px;border-color:var(--accent)"><h3>Consulta gratuita por chat</h3><p>Contame por chat qué proceso te quita más tiempo y te digo si conviene automatizarlo y cómo. Si hace falta, coordinamos una llamada. <a href="mailto:agustinafavrovelo@gmail.com?subject=Consulta%20gratuita" class="grad" style="font-weight:600">Escribime →</a></p></div>
+  <div class="card scratch-card" style="margin-top:20px;border-color:var(--accent)">
+    <div>
+      <h3>Consulta por chat</h3>
+      <p>Contame por chat qué proceso te quita más tiempo y te digo si conviene automatizarlo y cómo. Si hace falta, coordinamos una llamada.</p>
+      <a class="btn primary glowbtn" style="margin-top:14px" href="mailto:agustinafavrovelo@gmail.com?subject=Consulta%20por%20chat">Escribime →</a>
+    </div>
+    <div><div class="scratch" id="scratch">
+      <div class="prize"><b>¡Sorpresa!</b><span>Tu consulta es gratis y sin compromiso</span></div>
+      <canvas id="scratchCanvas" aria-hidden="true"></canvas>
+    </div>
+    <button id="sndToggle" class="snd" type="button">Sonido: sí</button></div>
+  </div>
   <p style="color:var(--muted);font-size:.8rem;margin-top:14px">Precios en USD, orientativos. El precio final depende de la complejidad y las integraciones. Respuesta en 24 h.</p>
 </div></section>
 
@@ -195,6 +222,76 @@ modal.onclick=e=>{if(e.target===modal||e.target.classList.contains("x"))modal.cl
 document.addEventListener("keydown",e=>{if(e.key==="Escape")modal.classList.remove("open")});
 document.getElementById("y").textContent=new Date().getFullYear();
 render("all");
+</script>
+<script>
+// Raspadita: se raspa con el mouse (o el dedo en el celular)
+(function(){
+ const box=document.getElementById("scratch"),cv=document.getElementById("scratchCanvas");
+ if(!box||!cv)return;
+ const ctx=cv.getContext("2d");let W=0,H=0,done=false,down=false,last=null;
+ function paint(){
+  const r=box.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  W=Math.round(r.width);H=Math.round(r.height);
+  cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+  ctx.globalCompositeOperation="source-over";
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#8f84b3");g.addColorStop(.5,"#d6cdec");g.addColorStop(1,"#8f84b3");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<260;i++){ctx.fillStyle="rgba(255,255,255,"+(Math.random()*.25)+")";ctx.fillRect(Math.random()*W,Math.random()*H,2,2);}
+  ctx.fillStyle="#2a2540";ctx.font="600 15px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("✨ Raspá acá para ver ✨",W/2,H/2);
+ }
+ function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ // Sonido (generado por el navegador, sin archivos). Solo suena cuando la persona raspa.
+ let AC=null,noiseGain=null,noiseFilter=null,soundOn=true,quiet=null,lastT=0;
+ function audioInit(){
+  if(!soundOn||AC)return;
+  const Ctor=window.AudioContext||window.webkitAudioContext;if(!Ctor)return;
+  AC=new Ctor();
+  const len=AC.sampleRate,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  noiseFilter=AC.createBiquadFilter();noiseFilter.type="bandpass";noiseFilter.frequency.value=2200;noiseFilter.Q.value=.7;
+  noiseGain=AC.createGain();noiseGain.gain.value=0;
+  src.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(AC.destination);src.start();
+ }
+ function scratchSound(dist,dt){
+  if(!AC||!soundOn||done)return;
+  if(AC.state==="suspended")AC.resume();
+  const speed=dist/Math.max(dt,8),vol=Math.min(.14,speed*.05);
+  noiseGain.gain.setTargetAtTime(vol,AC.currentTime,.02);
+  noiseFilter.frequency.setTargetAtTime(1600+Math.min(speed,3)*700,AC.currentTime,.03);
+  clearTimeout(quiet);quiet=setTimeout(()=>noiseGain.gain.setTargetAtTime(0,AC.currentTime,.04),90);
+ }
+ function chime(){
+  if(!AC||!soundOn)return;
+  [880,1318.5].forEach((f,i)=>{
+   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;
+   o.type="sine";o.frequency.value=f;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+   o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.75);
+  });
+ }
+ function scratch(e){
+  const p=pos(e);ctx.globalCompositeOperation="destination-out";ctx.lineWidth=40;ctx.lineCap="round";
+  const now=performance.now(),q=last||p,dist=Math.hypot(p.x-q.x,p.y-q.y);
+  ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;
+  scratchSound(dist,now-lastT);lastT=now;
+ }
+ function check(){
+  const data=ctx.getImageData(0,0,cv.width,cv.height).data;let clear=0,total=0;
+  for(let i=3;i<data.length;i+=64){total++;if(data[i]<128)clear++}
+  if(clear/total>0.5){done=true;if(noiseGain)noiseGain.gain.setTargetAtTime(0,AC.currentTime,.03);chime();cv.style.transition="opacity .6s";cv.style.opacity="0";cv.style.pointerEvents="none"}
+ }
+ cv.addEventListener("pointerdown",e=>{if(done)return;audioInit();down=true;last=null;cv.setPointerCapture(e.pointerId);scratch(e)});
+ cv.addEventListener("pointermove",e=>{if(down&&!done)scratch(e)});
+ const end=()=>{if(!down)return;down=false;last=null;check()};
+ cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+ window.addEventListener("resize",()=>{if(!done&&Math.round(box.getBoundingClientRect().width)!==W)paint()});
+ const tg=document.getElementById("sndToggle");
+ if(tg)tg.addEventListener("click",()=>{soundOn=!soundOn;tg.textContent="Sonido: "+(soundOn?"sí":"no");if(!soundOn&&noiseGain)noiseGain.gain.value=0;if(soundOn)audioInit()});
+ paint();
+})();
 </script>
 </body>
 </html>
